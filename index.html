@@ -152,7 +152,136 @@
             transform: scale(1.01);
         }
 
+        section#demo {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .config-panel {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            max-width: 800px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.02);
+        }
+
+        .config-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .config-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .url-box {
+            background: var(--bg-app);
+            padding: 1.25rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .url-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--brand-secondary);
+            font-weight: 500;
+            word-break: break-all;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .config-group label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: white;
+            transition: border-color 0.2s;
+        }
+        
+        .color-input-wrapper:focus-within {
+            border-color: var(--brand-primary);
+        }
+
+        input[type="color"] {
+            border: none;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border-radius: 6px; border: 1px solid rgba(0,0,0,0.1); }
+
+        .hex-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
         .actions { display: flex; gap: 1rem; }
+        
+        .theme-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            align-items: center;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .theme-card:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 15px 30px -10px rgba(0,0,0,0.1);
+        }
+        
+        .theme-card img { width: 100%; height: auto; border-radius: 12px; }
+        .theme-card code { 
+            font-size: 0.7rem; 
+            background: #F1F5F9; 
+            padding: 0.5rem; 
+            border-radius: 6px; 
+            width: 100%; 
+            text-align: center;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
         
         input {
             flex: 1;
@@ -174,13 +303,16 @@
             background: var(--brand-primary);
             color: white;
             border: none;
-            padding: 0 2.5rem;
+            padding: 0 1.5rem;
             border-radius: 12px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
-            font-size: 1rem;
-            letter-spacing: 0.02em;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         button:hover { background: var(--brand-secondary); transform: translateY(-2px); }
@@ -201,11 +333,15 @@
         .m-error { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
 
         /* API Card Structure */
-        .api-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+        .api-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
         
-        @media (max-width: 1100px) { .api-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 1200px) { 
+            .api-grid { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 2rem; }
+        }
 
-        .api-info p { line-height: 1.7; color: var(--text-muted); font-size: 1.05rem; }
+        .api-info p { line-height: 1.8; color: var(--text-muted); font-size: 1.05rem; }
 
         .code-container {
             background: var(--code-bg);
@@ -270,43 +406,104 @@
 <body>
     <aside class="sidebar">
         <div class="logo">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color: var(--brand-primary)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Security Portal
+            <div style="width: 24px; height: 24px; background: var(--brand-primary); border-radius: 6px;"></div>
+            <span>CAPTCHA.Next</span>
         </div>
         
         <div class="nav-group">
-            <span class="nav-label">Plataforma</span>
-            <a href="#intro" class="nav-item active">Visión General</a>
-            <a href="#demo" class="nav-item">Laboratorio en vivo</a>
+            <span class="nav-label">Platform</span>
+            <a href="#intro" class="nav-item active">Overview</a>
+            <a href="#demo" class="nav-item">Live Sandbox</a>
+            <a href="#themes" class="nav-item">Visual Styles</a>
         </div>
 
         <div class="nav-group">
-            <span class="nav-label">Documentación API</span>
-            <a href="#api-get" class="nav-item">Challenge Generation</a>
-            <a href="#api-post" class="nav-item">Solution Verification</a>
+            <span class="nav-label">API Reference</span>
+            <a href="#api-get" class="nav-item">Generator</a>
+            <a href="#api-post" class="nav-item">Verification</a>
         </div>
 
         <div class="nav-group">
-            <span class="nav-label">Infraestructura</span>
-            <a href="#tech" class="nav-item">Bun & Performance</a>
+            <span class="nav-label">Infrastructure</span>
+            <a href="#tech" class="nav-item">Performance & Runtime</a>
         </div>
     </aside>
 
     <main class="main-content">
         <header id="intro">
             <h1>CAPTCHA.Next</h1>
-            <p class="subtitle">Microservicio de seguridad perimetral de alto rendimiento. Identificación de tráfico automatizado con latencia sub-miliseconde.</p>
+            <p class="subtitle">High-performance security infrastructure. Automated traffic identification with sub-millisecond latency.</p>
         </header>
 
         <section id="demo">
-            <h2>Laboratorio en vivo</h2>
+            <h2>Live Sandbox</h2>
+            
+            <div class="config-panel">
+                <div class="config-row">
+                    <div class="config-group">
+                        <label>Background</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="bg-picker" value="#EFEFE5">
+                            <span class="hex-label" id="bg-hex">#EFEFE5</span>
+                        </div>
+                    </div>
+                    <div class="config-group">
+                        <label>Text Primary</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="text-picker-1" value="#9C027C">
+                            <span class="hex-label" id="text-hex-1">#9C027C</span>
+                        </div>
+                    </div>
+                    <div class="config-group">
+                        <label>Text Secondary</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="text-picker-2" value="#422268">
+                            <span class="hex-label" id="text-hex-2">#422268</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="url-box">
+                    <span id="generated-url" class="url-text">{{API_BASE_URL}}/api/captcha?background=#EFEFE5&colors=#9C027C,#422268</span>
+                    <button class="copy-btn" style="min-width: 80px;" onclick="copyManualUrl()">COPY URL</button>
+                </div>
+            </div>
+
             <div class="demo-card">
-                <div id="captcha-container" class="captcha-box" title="Generar nuevo desafío"></div>
+                <div id="captcha-container" class="captcha-box" title="Refresh challenge"></div>
                 <div class="actions">
-                    <input type="text" id="captcha-input" placeholder="INGRESE EL CÓDIGO" maxlength="6" spellcheck="false" autocomplete="off">
-                    <button id="verify-btn">VALIDAR</button>
+                    <input type="text" id="captcha-input" placeholder="INSERT CODE" maxlength="6" spellcheck="false" autocomplete="off">
+                    <button id="verify-btn">VERIFY</button>
+                    <button id="random-btn" style="background: var(--text-muted); min-width: 100px; font-size: 0.8rem;" title="Randomize style">REFRESH STYLE</button>
                 </div>
                 <div id="message"></div>
+            </div>
+        </section>
+
+        <section id="themes">
+            <h2>Visual Styles</h2>
+            <p class="subtitle" style="font-size: 1rem; margin-bottom: 3rem;">Reference configurations for seamless brand integration.</p>
+            <div class="api-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+                <div class="theme-card">
+                    <span class="nav-label">NIGHT MODE</span>
+                    <img src="/captcha?background=1E293B&colors=38BDF8,E2E8F0" alt="Dark Theme">
+                    <code>?background=1E293B&colors=38BDF8,E2E8F0</code>
+                </div>
+                <div class="theme-card">
+                    <span class="nav-label">HIGH CONTRAST</span>
+                    <img src="/captcha?background=000000&colors=FFFFFF" alt="High Contrast">
+                    <code>?background=000000&colors=FFFFFF</code>
+                </div>
+                <div class="theme-card">
+                    <span class="nav-label">SOFT BRAND</span>
+                    <img src="/captcha?background=FDF2F8&colors=9C027C,422268" alt="Soft Brand">
+                    <code>?background=FDF2F8&colors=9C027C,422268</code>
+                </div>
+                <div class="theme-card">
+                    <span class="nav-label">MATRIX CORE</span>
+                    <img src="/captcha?background=001a00&colors=00ff00,00aa00" alt="Matrix Mode">
+                    <code>?background=001a00&colors=00ff00,00aa00</code>
+                </div>
             </div>
         </section>
 
@@ -318,11 +515,13 @@
                         <span class="badge get">GET</span>
                         <code class="url">/api/captcha</code>
                     </div>
-                    <p>Solicita un nuevo desafío de validación. Este endpoint genera un SVG con ruido dinámico y un token único asociado al secreto generado en el servidor.</p>
+                    <p>Requests a new validation challenge. Generates an AI-resistant PNG with high-entropy noise and unique session tokens.</p>
                     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
-                        <strong>Query Params:</strong><br>
-                        <code>width</code>: Ancho de la imagen (default: 200)<br>
-                        <code>height</code>: Alto de la imagen (default: 80)
+                        <strong>Parameters:</strong><br>
+                        <code>width</code>: Image width (default: 200)<br>
+                        <code>height</code>: Image height (default: 80)<br>
+                        <code>background</code>: Hex color (e.g., <code>#FFFFFF</code>)<br>
+                        <code>colors</code>: Comma-separated hex values
                     </p>
                 </div>
                 <div class="code-container">
@@ -334,9 +533,9 @@
   <span class="syntax-key">"success"</span>: true,
   <span class="syntax-key">"data"</span>: {
     <span class="syntax-key">"token"</span>: <span class="syntax-val">"6d55239e-4e4b-4b2e-9f4a..."</span>,
-    <span class="syntax-key">"image"</span>: <span class="syntax-val">"data:image/svg+xml;base64,..."</span>
+    <span class="syntax-key">"image"</span>: <span class="syntax-val">"data:image/png;base64,..."</span>
   },
-  <span class="syntax-key">"message"</span>: <span class="syntax-val">"CAPTCHA generated successfully"</span>
+  <span class="syntax-key">"message"</span>: <span class="syntax-val">"CAPTCHA generated"</span>
 }</pre>
                 </div>
             </div>
@@ -384,10 +583,10 @@
         </section>
 
         <section id="tech">
-            <h2>Bun & Performance</h2>
+            <h2>Performance & Runtime</h2>
             <div class="demo-card" style="max-width: 100%; padding: 3rem;">
                 <p style="margin: 0; line-height: 1.8; color: var(--text-muted);">
-                    Nuestra arquitectura aprovecha <strong>Bun Runtime</strong> para el manejo asíncrono de I/O, lo que resulta en una huella de memoria un 80% menor que las soluciones basadas en Node.js tradicional. El motor de renderizado SVG es puramente algorítmico, evitando desbordamientos de buffer comunes en librerías nativas de procesamiento de imágenes.
+                    Our architecture leverages the <strong>Bun Runtime</strong> for non-blocking I/O operations, resulting in an 80% smaller memory footprint compared to traditional Node.js environments. The rendering engine bypasses the typical overhead of native image libraries by utilizing a streamlined SVG-to-PNG rasterization pipeline.
                 </p>
             </div>
         </section>
@@ -398,9 +597,41 @@
         const captchaContainer = document.getElementById('captcha-container');
         const input = document.getElementById('captcha-input');
         const verifyBtn = document.getElementById('verify-btn');
+        const randomBtn = document.getElementById('random-btn');
         const messageDiv = document.getElementById('message');
         const navItems = document.querySelectorAll('.nav-item');
         const sections = document.querySelectorAll('section, header');
+
+        const bgPicker = document.getElementById('bg-picker');
+        const textPicker1 = document.getElementById('text-picker-1');
+        const textPicker2 = document.getElementById('text-picker-2');
+
+        const themes = [
+            { bg: '%23EFEFE5', colors: '%23333333,%239C027C' },
+            { bg: '%231E293B', colors: '%2338BDF8,%23E2E8F0' },
+            { bg: '%23000000', colors: '%23FFFFFF' },
+            { bg: '%23001a00', colors: '%2300ff00,%2300aa00' },
+            { bg: '%23FDF2F8', colors: '%239C027C,%23422268' },
+            { bg: '%23FFFBEB', colors: '%2392400E,%23B45309' }
+        ];
+
+        function updateUIFromTheme(theme) {
+            const bg = theme.bg.replace('%23', '#');
+            const colors = theme.colors.split(',').map(c => c.replace('%23', '#'));
+            
+            bgPicker.value = bg;
+            document.getElementById('bg-hex').textContent = bg.toUpperCase();
+            
+            textPicker1.value = colors[0] || '#333333';
+            document.getElementById('text-hex-1').textContent = textPicker1.value.toUpperCase();
+            
+            textPicker2.value = colors[1] || colors[0] || '#422268';
+            document.getElementById('text-hex-2').textContent = textPicker2.value.toUpperCase();
+            
+            const baseUrl = window.location.origin;
+            // Provide the Direct Image URL which is most useful for front-end integration
+            document.getElementById('generated-url').textContent = `${baseUrl}/captcha?background=${bgPicker.value.replace('#', '')}&colors=${textPicker1.value.replace('#', '')},${textPicker2.value.replace('#', '')}`;
+        }
 
         window.addEventListener('scroll', () => {
             let current = '';
@@ -417,17 +648,48 @@
         });
 
         async function fetchCaptcha() {
+            const bg = bgPicker.value.replace('#', '%23');
+            const c1 = textPicker1.value.replace('#', '%23');
+            const c2 = textPicker2.value.replace('#', '%23');
+            const colors = `${c1},${c2}`;
+
+            // Actualizar URL mostrada (Direct Image Endpoint)
+            const baseUrl = window.location.origin;
+            document.getElementById('generated-url').textContent = `${baseUrl}/captcha?background=${bgPicker.value.replace('#', '')}&colors=${textPicker1.value.replace('#', '')},${textPicker2.value.replace('#', '')}`;
+
             try {
-                const response = await fetch('/api/captcha');
+                const response = await fetch(`/api/captcha?background=${bg}&colors=${colors}`);
                 const result = await response.json();
                 if (result.success) {
                     currentToken = result.data.token;
-                    captchaContainer.innerHTML = atob(result.data.image.split(',')[1]);
+                    captchaContainer.innerHTML = `<img src="${result.data.image}" alt="CAPTCHA Challenge" style="max-width: 100%; height: auto; border-radius: 8px;">`;
+                    captchaContainer.style.background = bgPicker.value;
                     messageDiv.classList.remove('show');
                     input.value = '';
                 }
             } catch (err) { console.error('Error fetching captcha:', err); }
         }
+
+        function copyManualUrl() {
+            const url = document.getElementById('generated-url').textContent;
+            navigator.clipboard.writeText(url);
+            const btn = event.target;
+            btn.innerText = 'COPIED!';
+            setTimeout(() => btn.innerText = 'COPY URL', 2000);
+        }
+
+        [bgPicker, textPicker1, textPicker2].forEach(p => {
+            p.oninput = (e) => {
+                document.getElementById(p.id.replace('picker', 'hex')).textContent = e.target.value.toUpperCase();
+                fetchCaptcha();
+            };
+        });
+
+        randomBtn.onclick = () => {
+            const theme = themes[Math.floor(Math.random() * themes.length)];
+            updateUIFromTheme(theme);
+            fetchCaptcha();
+        };
 
         async function verifyCaptcha() {
             const solution = input.value;

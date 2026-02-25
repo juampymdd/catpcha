@@ -1,56 +1,51 @@
-# 🛡️ CAPTCHA.Next
+# CAPTCHA.Next
 
-**Microservicio de seguridad perimetral de alto rendimiento.** Generación dinámica de desafíos visuales (SVG) optimizada para el runtime de **Bun** y despliegue en entornos contenerizados ultraligeros.
+**High-performance security infrastructure.** Dynamic "flattened" visual challenge generation (SVG to PNG) optimized for **Bun**.
 
 [![Bun](https://img.shields.io/badge/Bun-%23000000.svg?style=for-the-badge&logo=bun&logoColor=white)](https://bun.sh)
 [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
 ---
 
-## 🚀 Visión General
+## Overview
 
-`CAPTCHA.Next` fue rediseñado desde cero para eliminar las dependencias pesadas de C++ (como Cairo/Canvas) y reemplazarlas con un motor de renderizado **SVG nativo**. Esto permite una latencia sub-miliseconde y una huella de memoria ridículamente baja (aprox. 80% menor que Node.js tradicional).
+`CAPTCHA.Next` uses a hybrid engine: it generates geometry and noise via **SVG** and then leverages **Sharp** to "flatten" the result into a high-security **PNG** buffer. 
 
-### Características Principales
+By rasterizing the output, we eliminate the risk of bots parsing the SVG source code (tags, paths, etc.), forcing them to rely on vision models which are countered by our latent distortion layers.
 
--   **SVG Engine:** Generación algorítmica de vectores con filtros de distorsión (`feTurbulence`, `feDisplacementMap`).
--   **Seguridad Multi-Capa:** Ruido frontal (foreground) garantizado por encima de las letras para derrotar sistemas OCR.
--   **Zero Native Deps:** No requiere compilación de binarios; 100% compatible con Alpine Linux y Bun.
--   **Tokens Atómicos:** Cada desafío tiene un solo uso, evitando ataques de repetición.
--   **Identidad ATER:** Implementación exacta de la paleta institucional (`#9C027C`, `#422268`).
+### Core Features
 
----
-
-## 🛠️ Stack Tecnológico
-
--   **Runtime:** [Bun v1.x+](https://bun.sh) (Oven)
--   **Motor:** SVG 1.1 con filtros de distorsión dinámica.
--   **Infraestructura:** Docker Multi-stage (Alpine Based).
--   **Portal:** Landing page de documentación integrada con laboratorio en vivo.
+-   **Flattened Output:** 8-bit PNG output to remove all structural metadata.
+-   **Multi-Layer Security:** Foreground noise and displacement mapping to defeat OCR.
+-   **Atomic Tokens:** Each challenge is valid for a single verification attempt (OTP).
+-   **Theming Engine:** Full control over background and character color schemes.
 
 ---
 
-## 🏃 Instalación y Uso
+## 🛠️ Tech Stack
 
-### Local (Requiere Bun)
+-   **Runtime:** [Bun v1.x+](https://bun.sh)
+-   **Engine:** SVG Meta-Logic + Sharp (Image Rasterization).
+-   **Infra:** Docker Multi-stage (Alpine Based).
+
+---
+
+## 🏃 Getting Started
+
+### Local (Requires Bun)
 
 ```bash
-# Instalar dependencias
+# Install dependencies
 bun install
 
-# Iniciar en modo desarrollo
-bun run dev
+# Start production server
+bun run app.js
 ```
 
-### Docker (Recomendado)
-
-El proyecto utiliza un **Multi-stage Build** optimizado:
+### Docker
 
 ```bash
-# Construir la imagen
 docker build -t captcha-next .
-
-# Correr el contenedor
 docker run -p 3000:3000 captcha-next
 ```
 
@@ -58,12 +53,18 @@ docker run -p 3000:3000 captcha-next
 
 ## 🔌 API Reference
 
-### 1. Generar Desafío
+### 1. Challenge Generation
 `GET /api/captcha`
 
-**Query Params (Opcionales):**
-- `width`: Ancho de imagen (default: 200)
-- `height`: Alto de imagen (default: 80)
+**Query Parameters (Optional):**
+- `width`: Image width (default: 200).
+- `height`: Image height (default: 80).
+- `background`: Hex color (e.g., `1E293B`).
+- `colors`: Character colors, comma-separated (e.g., `38BDF8,E2E8F0`).
+
+**Theme Presets:**
+- **Night:** `/api/captcha?background=1E293B&colors=38BDF8,E2E8F0`
+- **Matrix:** `/api/captcha?background=001a00&colors=00ff00`
 
 **Response:**
 ```json
@@ -71,41 +72,33 @@ docker run -p 3000:3000 captcha-next
   "success": true,
   "data": {
     "token": "uuid-v4-token-here",
-    "image": "data:image/svg+xml;base64,..."
+    "image": "data:image/png;base64,..."
   }
 }
 ```
 
-### 2. Verificar Solución
+### 2. Solution Verification
 `POST /api/verify`
 
 **Body:**
 ```json
 {
   "token": "uuid-v4-token-here",
-  "solution": "ABC12"
+  "solution": "R8T2P4"
 }
 ```
 
 ---
 
-## ⚙️ Variables de Entorno
+## ⚙️ Environment Variables
 
-| Variable | Descripción | Default |
+| Variable | Description | Default |
 | :--- | :--- | :--- |
-| `PORT` | Puerto de escucha | `3000` |
-| `API_BASE_URL` | URL base para la documentación interactiva | `http://localhost:3000` |
-| `NODE_ENV` | Entorno de ejecución | `production` |
+| `PORT` | Listening Port | `3000` |
+| `NODE_ENV` | Environment level | `production` |
 
 ---
-
-## 🔒 Diseño de Seguridad
-
-1.  **Anti-Caching:** La API inyecta encabezados `Cache-Control: no-store` para prevenir el reuso de imágenes por parte del navegador.
-2.  **Foreground Noise:** Se aplican 220 puntos y 12 líneas de cruce sobre el eje Z superior del texto.
-3.  **Filtrado SVG:** Se utiliza `feColorMatrix` y transformaciones de deformación para que los caracteres no tengan bordes rectos predecibles.
-
----
+Managed by the CAPTCHA.Next Team
 
 ## 📄 Licencia
 

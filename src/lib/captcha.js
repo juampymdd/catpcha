@@ -5,12 +5,12 @@ const captchaStore = require('../services/captchaStore');
 /**
  * Orchestrates the creation of a new CAPTCHA
  * @param {Object} options - Custom generation options (width, height)
- * @returns {Object} { token, text, imageBuffer }
+ * @returns {Promise<Object>} { token, text, imageBuffer }
  */
-function create(options = {}) {
+async function create(options = {}) {
     const token = uuidv4();
-    // svg-captcha generates its own text, so we use the new method
-    const { data: imageBuffer, text } = captchaService.createCaptchaImageWithText(
+    // sharp rendering is async
+    const { data: imageBuffer, text } = await captchaService.createCaptchaImageWithText(
         captchaService.generateRandomString(),
         options
     );
