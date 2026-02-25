@@ -1,0 +1,11 @@
+services:
+  capjs:
+    build: .
+    container_name: capjs
+    ports:
+      - "3334:3334"
+    environment:
+      SECRET_KEY: "super-secret"
+      LOG_LEVEL: "info"
+      NODE_ENV: "production"
+    restart: unless-stopped

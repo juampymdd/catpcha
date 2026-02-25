@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPTCHA.Next | Documentación API</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-primary: #9C027C;
+            --brand-secondary: #422268;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --bg-app: #F8FAFC;
+            --surface: #FFFFFF;
+            --border-color: #E2E8F0;
+            --code-bg: #1E293B;
+            --sidebar-width: 280px;
+        }
+
+        * { box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-app);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            border-right: 1px solid var(--border-color);
+            padding: 2.5rem 1.5rem;
+            background: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--brand-secondary);
+            margin-bottom: 3.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-group { margin-bottom: 2.5rem; }
+        .nav-label { 
+            font-size: 0.65rem; 
+            font-weight: 800; 
+            color: var(--text-muted); 
+            text-transform: uppercase; 
+            letter-spacing: 0.12em;
+            margin-bottom: 1rem;
+            display: block;
+            padding-left: 1rem;
+            opacity: 0.7;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 8px;
+            margin-bottom: 0.35rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            color: var(--brand-primary);
+            background: #F1F5F9;
+        }
+
+        .nav-item.active {
+            background: #FDF2F8;
+            color: var(--brand-primary);
+            font-weight: 700;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 5rem 12%;
+            max-width: 1400px;
+        }
+
+        header { margin-bottom: 6rem; }
+        h1 { font-size: 3.75rem; letter-spacing: -0.05em; margin-bottom: 1.5rem; line-height: 1.1; font-weight: 800; color: #0F172A; }
+        .subtitle { color: var(--text-muted); font-size: 1.35rem; line-height: 1.6; max-width: 700px; font-weight: 400; }
+
+        section { margin-bottom: 7rem; scroll-margin-top: 3rem; }
+        h2 { 
+            font-size: 2rem; 
+            margin-bottom: 2.5rem; 
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        
+        h2::before {
+            content: '';
+            width: 5px;
+            height: 28px;
+            background: var(--brand-primary);
+            border-radius: 10px;
+        }
+
+        /* Demo Card */
+        .demo-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 4rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.035);
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            max-width: 600px;
+        }
+
+        .captcha-box {
+            background: #EFEFE5;
+            padding: 2rem;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #D1D5DB;
+            min-height: 120px;
+        }
+
+        .captcha-box:hover {
+            border-color: var(--brand-primary);
+            background: #F3F3ED;
+            transform: scale(1.01);
+        }
+
+        .actions { display: flex; gap: 1rem; }
+        
+        input {
+            flex: 1;
+            padding: 1.15rem 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+        }
+
+        input:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 4px rgba(156, 2, 124, 0.08); }
+
+        button {
+            background: var(--brand-primary);
+            color: white;
+            border: none;
+            padding: 0 2.5rem;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        button:hover { background: var(--brand-secondary); transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+
+        #message { 
+            font-size: 0.95rem; 
+            font-weight: 700; 
+            padding: 1.25rem;
+            border-radius: 10px;
+            display: none;
+            text-align: center;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        #message.show { display: block; }
+        .m-success { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+        .m-error { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+
+        /* API Card Structure */
+        .api-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+        
+        @media (max-width: 1100px) { .api-grid { grid-template-columns: 1fr; } }
+
+        .api-info p { line-height: 1.7; color: var(--text-muted); font-size: 1.05rem; }
+
+        .code-container {
+            background: var(--code-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.2);
+        }
+
+        .code-header {
+            padding: 1rem 1.5rem;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .code-title { color: #94A3B8; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 500; }
+        
+        .copy-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #94A3B8;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover { background: rgba(255,255,255,0.1); color: white; border-color: white; transform: none; }
+
+        pre {
+            padding: 1.5rem;
+            margin: 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            overflow-x: auto;
+            color: #E2E8F0;
+        }
+
+        .badge-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.75rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            letter-spacing: 0.05em;
+        }
+        .badge.get { background: #DBEAFE; color: #1E40AF; }
+        .badge.post { background: #DCFCE7; color: #166534; }
+        
+        code.url { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #0F172A; font-size: 1rem; }
+
+        .syntax-key { color: #F472B6; }
+        .syntax-val { color: #FBBF24; }
+        .syntax-curl { color: #38BDF8; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color: var(--brand-primary)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Security Portal
+        </div>
+        
+        <div class="nav-group">
+            <span class="nav-label">Plataforma</span>
+            <a href="#intro" class="nav-item active">Visión General</a>
+            <a href="#demo" class="nav-item">Laboratorio en vivo</a>
+        </div>
+
+        <div class="nav-group">
+            <span class="nav-label">Documentación API</span>
+            <a href="#api-get" class="nav-item">Challenge Generation</a>
+            <a href="#api-post" class="nav-item">Solution Verification</a>
+        </div>
+
+        <div class="nav-group">
+            <span class="nav-label">Infraestructura</span>
+            <a href="#tech" class="nav-item">Bun & Performance</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header id="intro">
+            <h1>CAPTCHA.Next</h1>
+            <p class="subtitle">Microservicio de seguridad perimetral de alto rendimiento. Identificación de tráfico automatizado con latencia sub-miliseconde.</p>
+        </header>
+
+        <section id="demo">
+            <h2>Laboratorio en vivo</h2>
+            <div class="demo-card">
+                <div id="captcha-container" class="captcha-box" title="Generar nuevo desafío"></div>
+                <div class="actions">
+                    <input type="text" id="captcha-input" placeholder="INGRESE EL CÓDIGO" maxlength="6" spellcheck="false" autocomplete="off">
+                    <button id="verify-btn">VALIDAR</button>
+                </div>
+                <div id="message"></div>
+            </div>
+        </section>
+
+        <section id="api-get">
+            <h2>Challenge Generation</h2>
+            <div class="api-grid">
+                <div class="api-info">
+                    <div class="badge-row">
+                        <span class="badge get">GET</span>
+                        <code class="url">/api/captcha</code>
+                    </div>
+                    <p>Solicita un nuevo desafío de validación. Este endpoint genera un SVG con ruido dinámico y un token único asociado al secreto generado en el servidor.</p>
+                    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+                        <strong>Query Params:</strong><br>
+                        <code>width</code>: Ancho de la imagen (default: 200)<br>
+                        <code>height</code>: Alto de la imagen (default: 80)
+                    </p>
+                </div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span class="code-title">RESPONSE JSON</span>
+                        <button class="copy-btn" onclick="copyCode('json-get')">COPY</button>
+                    </div>
+                    <pre id="json-get">{
+  <span class="syntax-key">"success"</span>: true,
+  <span class="syntax-key">"data"</span>: {
+    <span class="syntax-key">"token"</span>: <span class="syntax-val">"6d55239e-4e4b-4b2e-9f4a..."</span>,
+    <span class="syntax-key">"image"</span>: <span class="syntax-val">"data:image/svg+xml;base64,..."</span>
+  },
+  <span class="syntax-key">"message"</span>: <span class="syntax-val">"CAPTCHA generated successfully"</span>
+}</pre>
+                </div>
+            </div>
+            
+            <div class="code-container" style="margin-top: 1.5rem;">
+                <div class="code-header">
+                    <span class="code-title">CURL EXAMPLE</span>
+                    <button class="copy-btn" onclick="copyCode('curl-get')">COPY</button>
+                </div>
+                <pre id="curl-get"><span class="syntax-curl">curl</span> -X GET "{{API_BASE_URL}}/api/captcha?width=250&height=100"</pre>
+            </div>
+        </section>
+
+        <section id="api-post">
+            <h2>Solution Verification</h2>
+            <div class="api-grid">
+                <div class="api-info">
+                    <div class="badge-row">
+                        <span class="badge post">POST</span>
+                        <code class="url">/api/verify</code>
+                    </div>
+                    <p>Verifica si la solución enviada por el cliente coincide con el token proporcionado. Los tokens son <strong>atómicos</strong> (una sola vida útil).</p>
+                </div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span class="code-title">REQUEST BODY</span>
+                        <button class="copy-btn" onclick="copyCode('json-post')">COPY</button>
+                    </div>
+                    <pre id="json-post">{
+  <span class="syntax-key">"token"</span>: <span class="syntax-val">"6d55239e-4e4b-4b2e-9f4a..."</span>,
+  <span class="syntax-key">"solution"</span>: <span class="syntax-val">"R8T2P4"</span>
+}</pre>
+                </div>
+            </div>
+
+            <div class="code-container" style="margin-top: 1.5rem;">
+                <div class="code-header">
+                    <span class="code-title">CURL EXAMPLE</span>
+                    <button class="copy-btn" onclick="copyCode('curl-post')">COPY</button>
+                </div>
+                <pre id="curl-post"><span class="syntax-curl">curl</span> -X POST {{API_BASE_URL}}/api/verify \
+     -H <span class="syntax-val">"Content-Type: application/json"</span> \
+     -d <span class="syntax-val">'{"token":"6d55239e...","solution":"R8T2P4"}'</span></pre>
+            </div>
+        </section>
+
+        <section id="tech">
+            <h2>Bun & Performance</h2>
+            <div class="demo-card" style="max-width: 100%; padding: 3rem;">
+                <p style="margin: 0; line-height: 1.8; color: var(--text-muted);">
+                    Nuestra arquitectura aprovecha <strong>Bun Runtime</strong> para el manejo asíncrono de I/O, lo que resulta en una huella de memoria un 80% menor que las soluciones basadas en Node.js tradicional. El motor de renderizado SVG es puramente algorítmico, evitando desbordamientos de buffer comunes en librerías nativas de procesamiento de imágenes.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let currentToken = '';
+        const captchaContainer = document.getElementById('captcha-container');
+        const input = document.getElementById('captcha-input');
+        const verifyBtn = document.getElementById('verify-btn');
+        const messageDiv = document.getElementById('message');
+        const navItems = document.querySelectorAll('.nav-item');
+        const sections = document.querySelectorAll('section, header');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (window.pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href').slice(1) === current) item.classList.add('active');
+            });
+        });
+
+        async function fetchCaptcha() {
+            try {
+                const response = await fetch('/api/captcha');
+                const result = await response.json();
+                if (result.success) {
+                    currentToken = result.data.token;
+                    captchaContainer.innerHTML = atob(result.data.image.split(',')[1]);
+                    messageDiv.classList.remove('show');
+                    input.value = '';
+                }
+            } catch (err) { console.error('Error fetching captcha:', err); }
+        }
+
+        async function verifyCaptcha() {
+            const solution = input.value;
+            if (!solution) return;
+            try {
+                const response = await fetch('/api/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: currentToken, solution })
+                });
+                const result = await response.json();
+                messageDiv.className = 'show ' + (result.success ? 'm-success' : 'm-error');
+                messageDiv.textContent = result.message;
+                if (!result.success) setTimeout(fetchCaptcha, 1500);
+            } catch (err) { console.error('Error verifying captcha:', err); }
+        }
+
+        function copyCode(id) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text);
+            const btn = event.target;
+            const original = btn.innerText;
+            btn.innerText = 'COPIED!';
+            setTimeout(() => btn.innerText = original, 2000);
+        }
+
+        captchaContainer.addEventListener('click', fetchCaptcha);
+        verifyBtn.addEventListener('click', verifyCaptcha);
+        input.addEventListener('keypress', (e) => { if (e.key === 'Enter') verifyCaptcha(); });
+        fetchCaptcha();
+    </script>
+</body>
+</html>

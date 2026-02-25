@@ -1,0 +1,21 @@
+{
+  "name": "captcha-service",
+  "version": "1.0.0",
+  "description": "Simple CAPTCHA service",
+  "main": "app.js",
+  "scripts": {
+    "start": "bun run app.js",
+    "dev": "bun --watch app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "svg-captcha": "^1.1.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["captcha", "security", "node"],
+  "author": "",
+  "license": "MIT"
+}
